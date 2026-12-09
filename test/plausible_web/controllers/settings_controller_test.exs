@@ -538,6 +538,24 @@ defmodule PlausibleWeb.SettingsControllerTest do
 
     @tag :ee_only
     @tag :skip_extra_billing_run
+    test "shows Classic and Billing invoices on the list if available", %{conn: conn, user: user} do
+      subscribe_to_billing_plan(user, billing_plan(4, :growth, 10_000).billing_monthly_price_id,
+        paddle_plan_id: "558018"
+      )
+
+      html =
+        conn
+        |> get(~p"/settings/billing/subscription")
+        |> html_response(200)
+
+      assert html =~ "Dec 24, 2020"
+      assert html =~ "€11.11"
+      assert html =~ "Nov 24, 2020"
+      assert html =~ "$22.00"
+    end
+
+    @tag :ee_only
+    @tag :skip_extra_billing_run
     test "shows message on failed invoice request'", %{conn: conn, user: user} do
       subscribe_to_plan(user, "558018", paddle_subscription_id: "invalid_subscription_id")
 
